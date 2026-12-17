@@ -1,0 +1,181 @@
+-- [[ X100 Lucky Script GUI - ชุมพลผลดำแดง ]] --
+
+-- สร้าง UI หลัก
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local TitleBar = Instance.new("Frame")
+local TitleLabel = Instance.new("TextLabel")
+local ToggleContainer = Instance.new("Frame")
+local UIListLayout = Instance.new("UIListLayout")
+
+ScreenGui.Name = "X100LuckyScript"
+ScreenGui.Parent = game:GetService("CoreGui") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+-- ตั้งค่าหน้าต่างหลัก
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(24, 20, 36) -- สีกรมท่า/ดำแบบในภาพ
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.05, 0, 0.25, 0)
+MainFrame.Size = UDim2.new(0, 240, 0, 185)
+MainFrame.ClipsDescendants = true
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = MainFrame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = Color3.fromRGB(50, 45, 75)
+UIStroke.Thickness = 1.5
+UIStroke.Parent = MainFrame
+
+-- แถบหัวข้อ (Title)
+TitleBar.Name = "TitleBar"
+TitleBar.Parent = MainFrame
+TitleBar.BackgroundColor3 = Color3.fromRGB(32, 26, 48)
+TitleBar.Size = UDim2.new(1, 0, 0, 32)
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 10)
+TitleCorner.Parent = TitleBar
+
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Parent = TitleBar
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 12, 0, 0)
+TitleLabel.Size = UDim2.new(1, -24, 1, 0)
+TitleLabel.Font = Enum.Font.SourceSansBold
+TitleLabel.Text = "✨ X100 Lucky Script (ชุมพลผลดำแดง)"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 230, 150)
+TitleLabel.TextSize = 14
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Container สำหรับ Toggle ต่างๆ
+ToggleContainer.Name = "ToggleContainer"
+ToggleContainer.Parent = MainFrame
+ToggleContainer.BackgroundTransparency = 1
+ToggleContainer.Position = UDim2.new(0, 10, 0, 38)
+ToggleContainer.Size = UDim2.new(1, -20, 1, -44)
+
+UIListLayout.Parent = ToggleContainer
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 6)
+
+-- ฟังก์ชันสร้างปุ่ม Toggle สวิตช์
+local function CreateToggle(name, icon, defaultState, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Parent = ToggleContainer
+    Frame.BackgroundColor3 = Color3.fromRGB(30, 25, 45)
+    Frame.Size = UDim2.new(1, 0, 0, 30)
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 6)
+    Corner.Parent = Frame
+    
+    local Label = Instance.new("TextLabel")
+    Label.Parent = Frame
+    Label.BackgroundTransparency = 1
+    Label.Position = UDim2.new(0, 10, 0, 0)
+    Label.Size = UDim2.new(0.65, 0, 1, 0)
+    Label.Font = Enum.Font.SourceSansSemibold
+    Label.Text = icon .. " " .. name
+    Label.TextColor3 = Color3.fromRGB(220, 220, 230)
+    Label.TextSize = 12
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local SwitchBg = Instance.new("TextButton")
+    SwitchBg.Parent = Frame
+    SwitchBg.BackgroundColor3 = defaultState and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(75, 70, 95)
+    SwitchBg.Position = UDim2.new(0.75, 0, 0.5, -9)
+    SwitchBg.Size = UDim2.new(0, 38, 0, 18)
+    SwitchBg.Text = ""
+    SwitchBg.AutoButtonColor = false
+    
+    local SwitchCorner = Instance.new("UICorner")
+    SwitchCorner.CornerRadius = UDim.new(1, 0)
+    SwitchCorner.Parent = SwitchBg
+    
+    local SwitchKnob = Instance.new("Frame")
+    SwitchKnob.Parent = SwitchBg
+    SwitchKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    SwitchKnob.Position = defaultState and UDim2.new(0, 20, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+    SwitchKnob.Size = UDim2.new(0, 14, 0, 14)
+    
+    local KnobCorner = Instance.new("UICorner")
+    KnobCorner.CornerRadius = UDim.new(1, 0)
+    KnobCorner.Parent = SwitchKnob
+    
+    local toggled = defaultState
+    
+    SwitchBg.MouseButton1Click:Connect(function()
+        toggled = not toggled
+        if toggled then
+            SwitchBg.BackgroundColor3 = Color3.fromRGB(34, 197, 94) -- สีเขียว
+            SwitchKnob:TweenPosition(UDim2.new(0, 20, 0.5, -7), "Out", "Quad", 0.15, true)
+        else
+            SwitchBg.BackgroundColor3 = Color3.fromRGB(75, 70, 95) -- สีเทา
+            SwitchKnob:TweenPosition(UDim2.new(0, 2, 0.5, -7), "Out", "Quad", 0.15, true)
+        end
+        callback(toggled)
+    end)
+end
+
+-- สร้างฟังก์ชันตามภาพ (Boost Luck, Bypass Waiting, Bypass Cash, Inv Fruits Mode)
+CreateToggle("Boost Luck", "🍀", true, function(state)
+    print("Boost Luck: ", state)
+    if state then
+        -- ใส่โค้ดปรับดวง / สุ่มผลไม้ x100 ที่นี่ (ขึ้นอยู่กับระบบของเกม)
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "X100 Lucky",
+            Text = "Boost Luck: Enabled!",
+            Duration = 3
+        })
+    end
+end)
+
+CreateToggle("Bypass Waiting Time", "⏱️", true, function(state)
+    print("Bypass Waiting Time: ", state)
+    -- โค้ดสำหรับข้ามเวลารอคูลดาวน์ (ถ้าเกมอนุญาต)
+end)
+
+CreateToggle("Bypass Cash", "💰", true, function(state)
+    print("Bypass Cash: ", state)
+    -- โค้ดสำหรับตัด/ข้ามเงื่อนไขเงินในการสุ่ม
+end)
+
+CreateToggle("Inv Fruits Mode", "🎒", false, function(state)
+    print("Inv Fruits Mode: ", state)
+    -- โค้ดจำลองหรือจัดการผลไม้ในกระเป๋า
+end)
+
+-- ระบบลากหน้าต่าง GUI (Drag System)
+local UserInputService = game:GetService("UserInputService")
+local dragging, dragInput, dragStart, startPos
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+TitleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
